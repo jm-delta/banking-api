@@ -165,7 +165,7 @@ Convenção de nomes: `` `should throw InsufficientBalanceException when balance
 - `existsByAccountNumber` retorna true/false corretamente.
 - round-trip domain → entity → banco → entity → domain preserva os dados (incl. `BigDecimal` sem perda de escala).
 
-**Cobertura:** o domínio (`Account`, VOs) deve ficar próximo de 100%. Contribui para o gate global de ≥80% (BANK-13).
+**Testes:** o domínio (`Account`, VOs) é o núcleo — teste todos os comportamentos e regras com testes unitários (MockK onde precisar de mocks).
 
 ## Documentação
 

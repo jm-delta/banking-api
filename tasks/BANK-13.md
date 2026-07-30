@@ -1,74 +1,54 @@
-# BANK-13 — Cobertura de testes + gate JaCoCo
+# BANK-13 — Revisão e consolidação dos testes
 
 ## Contexto
 
-Ao longo das tasks anteriores, cada feature entregou seus próprios testes. Esta task **fecha o requisito de qualidade de testes**: liga o **gate de cobertura do JaCoCo** (falhar o build abaixo do mínimo), revisa lacunas de cobertura e garante que a suíte inteira roda verde.
+Ao longo das tasks anteriores, cada feature entregou seus próprios testes. Esta task **fecha o requisito de qualidade de testes**: revisa a suíte inteira, cobre as lacunas que ficaram (principalmente ramos de erro) e garante que tudo roda verde.
 
-O JaCoCo já foi configurado para **gerar relatório** na BANK-1; aqui ativamos o **enforcement**.
+Não há gate de cobertura nem ferramenta de coverage — o foco é ter **testes bons e confiáveis**: unitários com **MockK** e de integração com **Testcontainers**.
 
-Esta é uma task de consolidação — não adiciona features, mas pode adicionar/ajustar testes para atingir a meta.
+Esta é uma task de consolidação — não adiciona features, mas pode adicionar/ajustar testes.
 
 ## Escopo esperado
 
-### 1. Gate de cobertura (`build.gradle.kts`)
-Configurar `jacocoTestCoverageVerification` com mínimo **≥ 80%** de instruções nos pacotes `domain` e `features`, e amarrar ao `check`:
+### 1. Revisão da suíte
+Garantir que existem testes para:
+- **Domínio (unitários, sem Spring)**: `Account` (deposit/withdraw/sendTed/receiveTed), value objects (`Money`, `AccountNumber`, `Email`, `Phone`), incluindo os casos de exceção.
+- **Use cases (unitários com MockK)**: mock dos repository ports; verificar orquestração, exceções propagadas e que `save` é (ou não é) chamado.
+- **Integração (Testcontainers)**: endpoints e persistência reais dos fluxos principais (create/deposit/withdraw/transfer/receipt/customer CRUD) e da segurança (autorizado/negado).
 
-```kotlin
-tasks.jacocoTestCoverageVerification {
-    violationRules {
-        rule {
-            element = "PACKAGE"
-            includes = listOf(
-                "com.deltabank.banking.domain.*",
-                "com.deltabank.banking.features.*"
-            )
-            limit {
-                counter = "INSTRUCTION"
-                minimum = "0.80".toBigDecimal()
-            }
-        }
-    }
-}
-tasks.check { dependsOn(tasks.jacocoTestCoverageVerification) }
-tasks.jacocoTestReport { dependsOn(tasks.test) }
-```
+### 2. Fechar lacunas (com foco em erro)
+Priorizar os caminhos de **erro/exceção**, que costumam ficar descobertos:
+- saldo insuficiente (saque e TED);
+- conta/transação/cliente inexistente (404);
+- número de conta / email / telefone duplicado (409);
+- transferência para a mesma conta;
+- validações de payload (400).
 
-### 2. Exclusões justas
-Excluir do cálculo o que não é lógica testável:
-- `BankingApplication.kt` (bootstrap),
-- classes de configuração (`config/`, `OpenApiConfig`, `SecurityConfig`) — a critério, mas documentar,
-- DTOs puros sem lógica (opcional).
-
-Documentar as exclusões no build para não "inflar" a cobertura escondendo código de negócio.
-
-### 3. Revisão de lacunas
-- Rodar `jacocoTestReport`, abrir o HTML, identificar ramos não cobertos em `domain` e `features`.
-- Priorizar caminhos de **erro/exceção** (costumam ficar descobertos): saldo insuficiente, conta/transação/cliente inexistente, duplicidade, validações.
+### 3. Suíte verde
+- Rodar a suíte completa e garantir que **todos os testes passam** de forma estável.
 
 ## Pontos críticos
 
-1. **Meta é em `domain` + `features`** — não diluir com pacotes de infraestrutura para "maquiar" o número. O domínio deve estar perto de 100%.
+1. **MockK para unitários** — padrão de mocking do projeto (nada de Mockito).
 2. **Cobrir ramos de erro**, não só o caminho feliz.
-3. **Gate no `check`** — `./gradlew check` (e o CI) falha se a cobertura cair abaixo de 80%.
-4. **Sem testes frágeis** — evitar testes que dependem de ordem, tempo real ou dados externos; usar MockK e Testcontainers como já padronizado.
+3. **Testes estáveis** — sem depender de ordem de execução, tempo real ou dados externos; Testcontainers para o banco.
+4. **Testes de domínio são a prioridade** — é onde as regras de negócio (e o bug histórico do saque) precisam estar blindadas.
 
 ## Critérios de aceite
 
-- [ ] `./gradlew check` roda toda a suíte (unit + integração) e o gate de cobertura.
-- [ ] Cobertura de instruções ≥ 80% em `domain` e `features` (idealmente domínio ~100%).
-- [ ] Build **falha** propositalmente se a cobertura cair abaixo do mínimo (validado removendo um teste temporariamente, depois revertendo).
-- [ ] Relatório JaCoCo (HTML + XML) gerado em `build/reports/jacoco/`.
-- [ ] Exclusões documentadas e justificadas.
+- [ ] `./gradlew test` roda toda a suíte (unit + integração) e passa.
+- [ ] Domínio, use cases e integração dos fluxos principais cobertos por testes.
+- [ ] Ramos de erro (saldo insuficiente, not found, duplicidade, mesma conta, validação) testados.
+- [ ] Nenhum teste frágil/intermitente.
 
 ## Testes
 
-- Esta task **é sobre** os testes: garantir que todos passam e a cobertura atinge a meta.
-- Adicionar os testes que faltarem para fechar lacunas (especialmente ramos de exceção).
-- Rodar a suíte completa localmente e confirmar verde.
+- Esta task **é sobre** os testes: revisar, completar lacunas e garantir verde.
+- Rodar a suíte completa localmente e confirmar.
 
 ## Documentação
 
-- Atualizar o README (seção "Testes e cobertura"): como rodar `./gradlew test`, `./gradlew check`, onde ver o relatório JaCoCo, e qual a meta de cobertura. (Consolidação final na BANK-14.)
+- Atualizar o README (seção "Testes"): como rodar `./gradlew test`, o que é testado (unit com MockK + integração com Testcontainers) e a nota de que Testcontainers exige Docker. (Consolidação final na BANK-14.)
 
 ## Notas técnicas
 

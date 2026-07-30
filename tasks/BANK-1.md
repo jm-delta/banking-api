@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Primeira tarefa do desafio. Antes de qualquer regra de negócio, precisamos de um projeto Kotlin + Spring Boot **subindo do zero**, com o build limpo e a ferramentaria de qualidade já configurada (testes e cobertura). Nada de domínio, endpoints ou banco ainda — apenas o esqueleto que todas as próximas tarefas vão usar.
+Primeira tarefa do desafio. Antes de qualquer regra de negócio, precisamos de um projeto Kotlin + Spring Boot **subindo do zero**, com o build limpo e a ferramentaria de testes já configurada. Nada de domínio, endpoints ou banco ainda — apenas o esqueleto que todas as próximas tarefas vão usar.
 
 O projeto antigo (`teste_api`) tinha dependências duplicadas, versões pré-lançamento (Spring Boot `4.1.0`, Kotlin `2.3.21`) e pacotes inconsistentes (`controller` vs `controller.kt`). Esta tarefa estabelece a base correta para não repetir isso.
 
@@ -21,10 +21,6 @@ Esta task entrega **apenas o esqueleto do projeto**. Sem banco de dados (vem na 
   - `jackson-module-kotlin`
   - `kotlin-reflect`
   - Teste: `spring-boot-starter-test` (exclui/gerencia JUnit4), `kotlin-test-junit5`, **MockK** (`io.mockk:mockk`), `junit-platform-launcher`.
-- **JaCoCo** configurado:
-  - plugin `jacoco` aplicado;
-  - `jacocoTestReport` depende de `test` e gera relatório HTML + XML;
-  - o **gate de threshold (≥80%) NÃO é ligado agora** — isso é a BANK-13. Aqui só deixamos o relatório funcionando.
 - `tasks.withType<Test> { useJUnitPlatform() }`.
 
 ### Estrutura de pacotes base
@@ -54,15 +50,13 @@ src/test/kotlin/com/deltabank/banking/
 2. **Sem dependências duplicadas** — foi um dos bugs da versão antiga. Revisar o bloco antes de commitar.
 3. **Versão estável do Spring Boot** — nada de `4.x` pré-lançamento.
 4. **MockK, não Mockito** — o padrão de mocking do projeto é MockK (idiomático em Kotlin). Já deixar no classpath de teste mesmo sem uso ainda.
-5. **JaCoCo gera relatório mas não falha o build** nesta task — o enforcement fica para a BANK-13.
-6. **`.gitignore`** cobrindo `build/`, `.gradle/`, `.idea/`, arquivos de IDE.
+5. **`.gitignore`** cobrindo `build/`, `.gradle/`, `.idea/`, arquivos de IDE.
 
 ## Critérios de aceite
 
 - [ ] `./gradlew build` roda com sucesso.
 - [ ] `./gradlew bootRun` sobe a aplicação em `http://localhost:8080` sem erros (contexto Spring carrega).
 - [ ] `./gradlew test` executa e passa.
-- [ ] `./gradlew jacocoTestReport` gera relatório em `build/reports/jacoco/`.
 - [ ] `BankingApplicationTests.contextLoads()` passa.
 - [ ] Pacote raiz é `com.deltabank.banking`; tudo em inglês.
 - [ ] `build.gradle.kts` sem dependências duplicadas.

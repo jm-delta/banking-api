@@ -11,7 +11,7 @@ Reunir (e finalizar) o que foi sendo anotado nas tasks anteriores. Seções mín
 
 1. **Visão geral** — o que é o projeto (API bancária de aprendizado) e o objetivo.
 2. **Arquitetura** — explicação do Hexagonal + Feature Slices: as três camadas (`domain`, `features`, `infrastructure`), a regra de dependência, e por que `Account` (domínio) é separado de `AccountEntity` (JPA). Incluir a árvore de pacotes.
-3. **Stack** — Kotlin, Spring Boot 3.x, PostgreSQL, Flyway, springdoc, Spring Security/JWT, JUnit5/MockK/Testcontainers/JaCoCo.
+3. **Stack** — Kotlin, Spring Boot 3.x, PostgreSQL, Flyway, springdoc, Spring Security/JWT, JUnit5/MockK/Testcontainers.
 4. **Como rodar**
    - subir o banco: `docker-compose up -d`;
    - rodar a app: `./gradlew bootRun`;
@@ -20,7 +20,7 @@ Reunir (e finalizar) o que foi sendo anotado nas tasks anteriores. Seções mín
 6. **Documentação da API (Swagger)** — URLs `/swagger-ui.html` e `/v3/api-docs`.
 7. **Endpoints** — tabela resumo de todos (método, rota, role, descrição).
 8. **Erros** — formato do `ApiError` e a tabela `ErrorCode` → HTTP.
-9. **Testes e cobertura** — `./gradlew test`, `./gradlew check`, relatório JaCoCo, meta ≥80%, nota sobre Docker para Testcontainers.
+9. **Testes** — `./gradlew test`; o que é testado (unit com MockK + integração com Testcontainers) e nota sobre Docker para Testcontainers.
 10. **Estrutura de pastas** — mapa do projeto.
 
 ### 2. Revisão final (checklist da spec §8)
@@ -34,7 +34,7 @@ Passar por cada critério de aceite geral do desafio e confirmar:
 - [ ] Flyway aplica migrations; `ddl-auto=validate`.
 - [ ] Segurança protege endpoints bancários; Swagger e health públicos.
 - [ ] Swagger documenta todos os endpoints com exemplos.
-- [ ] Testes passam; JaCoCo ≥ 80% em `domain` + `features`.
+- [ ] Testes passam (unit com MockK + integração com Testcontainers).
 - [ ] README explica rodar, testar e a arquitetura.
 - [ ] Tudo em inglês (código + estrutura de pastas); sem código morto.
 
@@ -55,7 +55,7 @@ Passar por cada critério de aceite geral do desafio e confirmar:
 - [ ] `README.md` com todas as seções acima, testado por um "cold start" (seguir o passo a passo do zero).
 - [ ] Todos os itens do checklist §8 verificados e passando.
 - [ ] Código limpo, em inglês, sem restos do projeto antigo.
-- [ ] Suíte completa verde (`./gradlew check`).
+- [ ] Suíte completa verde (`./gradlew test`).
 
 ## Testes
 

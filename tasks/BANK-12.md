@@ -116,4 +116,4 @@ features/customer/
 ## Notas técnicas
 
 - Com esta task, todas as features (bancárias + customer) estão completas.
-- Próxima task: **BANK-13** (cobertura + gate JaCoCo).
+- Próxima task: **BANK-13** (revisão e consolidação dos testes).

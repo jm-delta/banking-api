@@ -1,6 +1,6 @@
 # Desafio Técnico — Banking API (Especificação)
 
-> **Objetivo:** Reconstruir a API bancária de aprendizado usando uma **Arquitetura Hexagonal (Ports & Adapters) organizada por Feature Slices**, mantendo as operações bancárias existentes (depósito, saque, transferência/TED) e adicionando dois novos requisitos de engenharia: **cobertura de testes unitários** e **documentação da API via Swagger/OpenAPI**.
+> **Objetivo:** Reconstruir a API bancária de aprendizado usando uma **Arquitetura Hexagonal (Ports & Adapters) organizada por Feature Slices**, mantendo as operações bancárias existentes (depósito, saque, transferência/TED) e adicionando dois novos requisitos de engenharia: **testes unitários** e **documentação da API via Swagger/OpenAPI**.
 >
 > **Padrão de idioma:** Todo o **código** — pacotes, classes, variáveis, comentários, mensagens, contratos de API — e toda a **estrutura de pastas** devem ser escritos **em inglês**. Este documento de especificação está em português apenas para facilitar a leitura.
 
@@ -217,8 +217,8 @@ O use case nunca importa JPA; o domínio nunca importa Spring.
   - saque diminui o saldo; rejeita valor ≤ 0; rejeita quando saldo < valor;
   - TED debita a origem e credita o destino; rejeita saldo insuficiente; rejeita transferência para a mesma conta;
   - Value objects (`Money`, `Email`, `Phone`, `AccountNumber`) rejeitam entrada inválida.
-- **Testes de use case** — mockar os repository ports, verificar a orquestração (métodos corretos chamados, exceções propagadas, save invocado).
-- **Meta de cobertura:** ≥ 80% nos pacotes `domain` e `features`. Adicionar **JaCoCo** ao build Gradle e gerar relatório de cobertura.
+- **Testes de use case** — mockar os repository ports com **MockK**, verificar a orquestração (métodos corretos chamados, exceções propagadas, save invocado).
+- **Testes de integração** — endpoints e persistência reais com **Testcontainers**.
 - Convenção de nomes: `` `should throw InsufficientBalanceException when balance is lower than amount`() ``.
 
 ---
@@ -264,7 +264,7 @@ Uma entrega está completa quando:
 - [ ] As migrations Flyway rodam sem erros; `ddl-auto=validate`.
 - [ ] A segurança protege os endpoints bancários; Swagger e health são públicos.
 - [ ] O Swagger UI documenta todos os endpoints com exemplos.
-- [ ] Os testes unitários passam; o relatório JaCoCo mostra ≥ 80% de cobertura em `domain` + `features`.
+- [ ] Os testes passam (unitários com MockK + integração com Testcontainers).
 - [ ] O `README.md` explica como rodar, testar e a arquitetura.
 - [ ] Todos os identificadores e mensagens estão em inglês; sem código morto.
 
@@ -280,7 +280,7 @@ Uma entrega está completa quando:
 | Migrations | Flyway |
 | Documentação | springdoc-openapi (Swagger UI) |
 | Segurança | Spring Security (Basic ou JWT) + BCrypt |
-| Testes | JUnit 5, MockK, AssertJ, JaCoCo |
+| Testes | JUnit 5 + MockK (unitários) + Testcontainers (integração) |
 | Build | Gradle (Kotlin DSL) |
 
 > Observação: o projeto antigo fixava Spring Boot `4.1.0` e Kotlin `2.3.21`. Para um desafio, prefira uma linha **estável atual** do Spring Boot 3.x para evitar surpresas de versões pré-lançamento, a menos que o revisor queira explicitamente a versão de ponta.
@@ -298,7 +298,7 @@ Decisões que valem para todas as tarefas:
 O detalhamento completo de cada tarefa vive em `tasks/BANK-*.md`.
 
 ### Fase 0 — Fundação
-- **BANK-1** — Estrutura inicial do projeto (Gradle limpo, JUnit5/MockK/JaCoCo, aplicação subindo).
+- **BANK-1** — Estrutura inicial do projeto (Gradle limpo, JUnit5/MockK, aplicação subindo).
 - **BANK-2** — Docker-compose + PostgreSQL + Flyway + base de Testcontainers.
 
 ### Fase 1 — Núcleo + transversais
@@ -318,5 +318,5 @@ O detalhamento completo de cada tarefa vive em `tasks/BANK-*.md`.
 - **BANK-12** — Customer CRUD (endpoints).
 
 ### Fase 4 — Fechamento
-- **BANK-13** — Cobertura + gate JaCoCo (≥ 80% em `domain` + `features`).
+- **BANK-13** — Revisão e consolidação dos testes (unit com MockK + integração com Testcontainers).
 - **BANK-14** — README + revisão final contra os critérios de aceite (§8).
