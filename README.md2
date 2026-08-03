@@ -1,0 +1,10 @@
+# Delta Bank API
+
+Basic skeleton for the Delta Bank core banking API.
+
+## How to run
+
+To start the application locally without the database (for now):
+
+```bash
+./gradlew bootRun./gradlew bootRun
