@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: banking
   datasource:
     url: jdbc:postgresql://localhost:5432/banking
     username: banking
@@ -11,3 +13,6 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+server:
+  port: 8080
