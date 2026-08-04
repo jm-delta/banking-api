@@ -8,3 +8,10 @@ To start the application locally without the database (for now):
 
 ```bash
 ./gradlew bootRun./gradlew bootRun
+
+## Arquitetura e Persistência (BANK-3)
+
+O projeto adota Arquitetura Hexagonal (Ports & Adapters) para isolar completamente a camada de negócio de dependências externas:
+
+- **Domínio Puro (`com.deltabank.banking.domain`)**: Contém a Aggregate Root `Account`, os Value Objects (`Money`, `AccountNumber`), Entidades (`Transaction`) e as Portas de Repositório. Isento de anotações do Spring/JPA.
+- **Adapters de Persistência (`com.deltabank.banking.infrastructure.persistence`)**: Mapeia o estado do domínio para entidades JPA (`AccountEntity` e `TransactionEntity`), realiza operações no banco PostgreSQL via `Spring Data` e traduz de volta para o domínio através de `Mappers` dedicados.
