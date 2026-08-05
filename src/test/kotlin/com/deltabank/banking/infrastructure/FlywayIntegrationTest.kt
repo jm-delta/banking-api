@@ -14,7 +14,7 @@ class FlywayIntegrationTest : IntegrationTestBase() {
 
     @Test
     fun `should apply flyway migrations successfully and create tables`() {
-        // 1. Verifica se rodaram exatas 2 migrations no Flyway
+
         val appliedMigrations = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true",
             Int::class.java
@@ -22,14 +22,15 @@ class FlywayIntegrationTest : IntegrationTestBase() {
         assertNotNull(appliedMigrations)
         assertEquals(2, appliedMigrations)
 
-        // 2. Verifica se a tabela 'account' existe
+
         val accountTableExists = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'account'",
             Int::class.java
         )
         assertEquals(1, accountTableExists)
 
-        // 3. Verifica se a tabela 'transaction' existe
+
+
         val transactionTableExists = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'transaction'",
             Int::class.java
