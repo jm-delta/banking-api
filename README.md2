@@ -15,3 +15,38 @@ O projeto adota Arquitetura Hexagonal (Ports & Adapters) para isolar completamen
 
 - **Domínio Puro (`com.deltabank.banking.domain`)**: Contém a Aggregate Root `Account`, os Value Objects (`Money`, `AccountNumber`), Entidades (`Transaction`) e as Portas de Repositório. Isento de anotações do Spring/JPA.
 - **Adapters de Persistência (`com.deltabank.banking.infrastructure.persistence`)**: Mapeia o estado do domínio para entidades JPA (`AccountEntity` e `TransactionEntity`), realiza operações no banco PostgreSQL via `Spring Data` e traduz de volta para o domínio através de `Mappers` dedicados.
+
+#BANK-2 - Domínio e Regras de Negócio (Arquitetura Hexagonal)
+
+#Contexto
+Esta task foca na construção do coração da aplicação: o Domínio. seguindo os príncipios  da Arquitetura Hexagonal (Ports and Adapters), isolamos as regras de negocio de qualquer framework ou infraestrutura externa.
+#Escopo Entregue
+-Value Objects: criação da classe `Account Number` garantindo a integridade dos dados logo na entrada.
+-Validações de Domínio: Criação de exceções personalizadas (ex: `InvalidAccountNumberException`) que herdam um `DomainException` base, garantindo um tratamento uniforme.
+-Portas (Interfaces): Definição das interfaces de entrada (Use Cases) e saída (Repositories) que serão implementados pelos adaptadores nas proximas Tasks.
+
+#Testes
+- Testes unitarios focados nas regras de negocio das entidades e Value Objects, garantindo que estados invalidos (como contas com menos de 5 digitos) não possam ser instanciados.
+
+#BANK-4 - Tratamento Global de Erros e Documentação OpenAPI (Swagger)
+# Contexto
+Essa task melhora drasticamente a Experiência do Desenvolvedor (DX) ao consumir a API. Substituímos as telas de erro genéricas do Spring boot por respostas JSON padronizadas e previsíveis. Além disso, adicionamos o Swagger para criar uma documentação viva e interativa dos endpoints.
+
+##Escopo Entregue
+## 1. Tratamento Global de Erros (Global Exception Handler)
+-Implementação de um `@ControllerAdvice` para interceptar exceções em toda a aplicação.
+Criação do modelo padrão de resposta `ApiError` (contendo `status`, `code`, `message`, `timestamp`, `path` e lista de `fieldErrors`).
+- **Mapeamento de Erros:**
+  - `404 Not Found`: Para recursos não encontrados (ex: `AccountNotFoundException`).
+  - `422 Unprocessable Entity`: Para violações de regras de negócio (`DomainException`).
+  - `400 Bad Request`: Captura erros de `@Valid` (`MethodArgumentNotValidException`) detalhando quais campos falharam na validação.
+  - `500 Internal Server Error`: Para erros não mapeados, ocultando a stack trace do cliente por segurança.
+
+### 2. Documentação Swagger (OpenAPI 3)
+- Instalação e configuração da biblioteca `springdoc-openapi`.
+- Configuração da "Vitrine" da API com título, descrição e versão (via `@OpenAPIDefinition`).
+- Adição da configuração base de segurança (`SecurityScheme` para Bearer/JWT) preparando o terreno para as próximas tasks.
+
+##  Testes Integrados
+- **`GlobalExceptionHandlerTest`**: Valida se todos os mapeamentos de erro HTTP (400, 404, 422, 500) retornam a estrutura exata do `ApiError`.
+- **`OpenAiIntegrationTest`**: Garante que a rota `/v3/api-docs` está acessível e gerando a documentação com as configurações corretas (ex: título "Banking API").
